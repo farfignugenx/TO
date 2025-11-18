@@ -1,0 +1,127 @@
+# Threat Intelligence Feed Configuration
+
+feeds:
+  # CISA Known Exploited Vulnerabilities
+  - name: "CISA KEV"
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    type: "cisa_kev"
+    enabled: true
+    update_frequency_hours: 24
+
+  # AlienVault Open Threat Exchange
+  - name: "AlienVault OTX"
+    url: "https://otx.alienvault.com/api/v1/pulses/subscribed"
+    type: "otx"
+    api_key: ""  # Get free API key from https://otx.alienvault.com/
+    enabled: false  # Enable after adding API key
+    update_frequency_hours: 12
+
+  # abuse.ch URLhaus - Malicious URLs
+  - name: "URLhaus"
+    url: "https://urlhaus.abuse.ch/downloads/csv_recent/"
+    type: "abusech"
+    enabled: true
+    update_frequency_hours: 6
+
+  # abuse.ch MalwareBazaar - Malware samples
+  - name: "MalwareBazaar"
+    url: "https://bazaar.abuse.ch/export/csv/recent/"
+    type: "abusech"
+    enabled: true
+    update_frequency_hours: 6
+
+  # abuse.ch ThreatFox - IoCs
+  - name: "ThreatFox"
+    url: "https://threatfox.abuse.ch/export/csv/recent/"
+    type: "abusech"
+    enabled: true
+    update_frequency_hours: 6
+
+  # Custom feed example
+  - name: "Custom Feed"
+    url: "https://your-custom-feed.com/iocs.json"
+    type: "json"
+    enabled: false
+    update_frequency_hours: 24
+    api_key: ""
+
+# Hunt configuration
+hunt_config:
+  # Paths to scan for malicious files
+  scan_paths:
+    windows:
+      - "C:\\Users"
+      - "C:\\Windows\\Temp"
+      - "C:\\Temp"
+      - "C:\\ProgramData"
+    linux:
+      - "/home"
+      - "/tmp"
+      - "/var/tmp"
+      - "/opt"
+    macos:
+      - "/Users"
+      - "/tmp"
+      - "/Applications"
+
+  # File extensions to scan
+  scan_extensions:
+    - ".exe"
+    - ".dll"
+    - ".so"
+    - ".dylib"
+    - ".sh"
+    - ".bat"
+    - ".ps1"
+    - ".vbs"
+    - ".js"
+    - ".jar"
+
+  # Exclusions
+  exclusions:
+    paths:
+      - "C:\\Windows\\System32"
+      - "C:\\Program Files\\Windows Defender"
+      - "/usr/bin"
+      - "/usr/sbin"
+    hashes:
+      - "d41d8cd98f00b204e9800998ecf8427e"  # Empty file hash
+
+# Response actions
+response:
+  auto_quarantine: false  # Automatically quarantine matched files
+  quarantine_path: "./quarantine"
+  auto_block_ips: false  # Automatically block malicious IPs in firewall
+  create_forensic_copy: true  # Create copies of matched files for analysis
+  submit_to_virustotal: false  # Requires VT API key
+
+# Notification settings
+notifications:
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    from_address: "alerts@example.com"
+    to_addresses:
+      - "security@example.com"
+
+  slack:
+    enabled: false
+    webhook_url: ""
+
+  discord:
+    enabled: false
+    webhook_url: ""
+
+# Logging
+logging:
+  level: "INFO"
+  file: "threat_hunt.log"
+  max_size_mb: 100
+  backup_count: 5
+
+# Performance
+performance:
+  max_workers: 4  # Parallel scanning threads
+  scan_timeout_seconds: 3600  # Max time for full scan
+  memory_limit_mb: 1024

@@ -1,0 +1,86 @@
+# Personal Behavioral Baseline Monitor Configuration
+
+# Baseline collection settings
+baseline:
+  duration_days: 7
+  update_frequency_hours: 24
+  collection_interval_minutes: 15
+
+# Monitoring settings
+monitoring:
+  enabled: true
+  check_interval_minutes: 5
+  std_deviation_threshold: 2.0  # Number of standard deviations for anomaly
+
+# Directories to monitor for file access
+monitored_directories:
+  - "C:\\Users\\*\\Documents"
+  - "C:\\Users\\*\\Desktop"
+  - "C:\\Windows\\System32"
+  - "/home/*/Documents"
+  - "/home/*/Downloads"
+
+# Processes to always baseline (critical system processes)
+critical_processes:
+  - "explorer.exe"
+  - "svchost.exe"
+  - "chrome.exe"
+  - "firefox.exe"
+  - "systemd"
+  - "bash"
+
+# Alert settings
+alerts:
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    from_address: "alerts@example.com"
+    to_addresses:
+      - "your-email@example.com"
+
+  slack:
+    enabled: false
+    webhook_url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+
+  discord:
+    enabled: false
+    webhook_url: "https://discord.com/api/webhooks/YOUR/WEBHOOK/URL"
+
+  console:
+    enabled: true
+    severity_filter: "medium"  # low, medium, high, critical
+
+# Exclusions
+exclusions:
+  # IP addresses to ignore (trusted internal IPs)
+  network_ips:
+    - "192.168.1.1"
+    - "10.0.0.1"
+
+  # Processes to ignore
+  processes:
+    - "UpdateService.exe"
+    - "BackgroundTaskHost.exe"
+
+  # File patterns to ignore
+  file_patterns:
+    - "*.tmp"
+    - "*.log"
+    - "*\\AppData\\Local\\Temp\\*"
+
+# Sysmon integration (Windows only)
+sysmon:
+  enabled: false
+  event_log_name: "Microsoft-Windows-Sysmon/Operational"
+  event_ids:
+    - 1   # Process creation
+    - 3   # Network connection
+    - 11  # File creation
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "baseline_monitor.log"
+  max_size_mb: 100
+  backup_count: 5

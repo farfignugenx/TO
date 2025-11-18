@@ -1,0 +1,250 @@
+# Security Posture Dashboard Configuration
+
+# Web dashboard settings
+web_dashboard:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8080
+  debug: false
+  secret_key: "change-this-secret-key"
+
+# Scan scheduling
+scanning:
+  auto_scan_enabled: true
+  scan_schedule: "daily"  # daily, weekly, hourly
+  scan_time: "02:00"  # 24-hour format
+  scan_on_startup: true
+
+# Scoring weights (should total 100)
+scoring:
+  system_security_weight: 30
+  network_security_weight: 20
+  application_security_weight: 20
+  credential_security_weight: 20
+  operational_security_weight: 10
+
+# Score thresholds
+thresholds:
+  excellent: 90  # 90-100
+  good: 75       # 75-89
+  fair: 60       # 60-74
+  poor: 40       # 40-59
+  critical: 0    # 0-39
+
+# Notifications
+notifications:
+  # Email notifications
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    username: "your-email@gmail.com"
+    password: ""
+    from_address: "security@example.com"
+    to_addresses:
+      - "admin@example.com"
+
+    # When to send notifications
+    on_score_drop: true
+    score_drop_threshold: 10  # Alert if score drops by this much
+    on_critical_finding: true
+    daily_summary: true
+    weekly_report: true
+
+  # Slack notifications
+  slack:
+    enabled: false
+    webhook_url: ""
+    notify_on_scan: false
+    notify_on_critical: true
+    notify_on_improvement: true
+
+  # Discord notifications
+  discord:
+    enabled: false
+    webhook_url: ""
+    notify_on_scan: false
+    notify_on_critical: true
+
+  # Desktop notifications
+  desktop:
+    enabled: true
+    on_scan_complete: true
+    on_critical_finding: true
+    on_score_improvement: true
+
+# Automated fixes
+auto_fix:
+  enabled: false
+  safe_fixes_only: true
+  require_confirmation: true
+
+  # Which fixes can be applied automatically
+  allowed_fixes:
+    - "update-packages"
+    - "enable-firewall"
+    - "install-unattended-upgrades"
+
+  # Fixes that require manual approval
+  manual_approval_required:
+    - "close-ports"
+    - "disable-services"
+    - "configure-backups"
+
+# Gamification settings
+gamification:
+  enabled: true
+  show_achievements: true
+  show_streaks: true
+  show_leaderboard: false
+  anonymous_leaderboard: true
+
+# Achievement definitions
+achievements:
+  - name: "First Scan"
+    description: "Complete your first security scan"
+    points: 10
+
+  - name: "Perfect Score"
+    description: "Achieve a security score of 100/100"
+    points: 100
+
+  - name: "7-Day Streak"
+    description: "Maintain score above 80 for 7 consecutive days"
+    points: 50
+
+  - name: "30-Day Streak"
+    description: "Maintain score above 80 for 30 consecutive days"
+    points: 200
+
+  - name: "Patch Champion"
+    description: "No missing patches for 30 days"
+    points: 75
+
+  - name: "Fort Knox"
+    description: "All ports secured for 60 days"
+    points: 100
+
+  - name: "Improvement Master"
+    description: "Increase score by 20+ points"
+    points: 50
+
+  - name: "Security Guru"
+    description: "Maintain perfect score for 7 days"
+    points: 500
+
+# Custom security checks
+custom_checks:
+  enabled: true
+  checks:
+    - name: "SSH Key Permissions"
+      category: "credential_security"
+      command: "stat -c %a ~/.ssh/id_rsa"
+      expected: "600"
+      points: 3
+      remediation: "chmod 600 ~/.ssh/id_rsa"
+
+    - name: "VPN Always On"
+      category: "network_security"
+      command: "pgrep -x openvpn"
+      expected_return_code: 0
+      points: 5
+      remediation: "Start VPN client"
+
+# Integration with external tools
+integrations:
+  # ClamAV antivirus
+  clamav:
+    enabled: false
+    check_running: true
+    check_definitions_age: true
+    max_definitions_age_days: 7
+
+  # Lynis security auditing
+  lynis:
+    enabled: false
+    run_on_scan: false
+    import_results: true
+
+  # OpenVAS vulnerability scanner
+  openvas:
+    enabled: false
+    api_url: ""
+    api_key: ""
+
+  # Wazuh HIDS
+  wazuh:
+    enabled: false
+    api_url: ""
+    username: ""
+    password: ""
+
+# Platform-specific settings
+platform_specific:
+  linux:
+    package_manager: "auto"  # auto, apt, yum, dnf, pacman
+    firewall: "ufw"  # ufw, firewalld, iptables
+    check_selinux: true
+    check_apparmor: true
+
+  windows:
+    check_windows_defender: true
+    check_bitlocker: true
+    check_windows_updates: true
+    check_uac: true
+
+  macos:
+    check_filevault: true
+    check_firewall: true
+    check_gatekeeper: true
+    check_sip: true
+
+# Reporting
+reporting:
+  # Report formats
+  formats:
+    - "html"
+    - "pdf"
+    - "json"
+    - "csv"
+
+  # Report generation schedule
+  generate_daily: false
+  generate_weekly: true
+  generate_monthly: true
+
+  # Report storage
+  output_directory: "./reports"
+  retention_days: 90
+
+# Data retention
+data_retention:
+  score_history_days: 365
+  check_results_days: 90
+  recommendations_days: 30
+
+# Performance settings
+performance:
+  scan_timeout_seconds: 300
+  concurrent_checks: true
+  max_workers: 4
+  cache_results_minutes: 60
+
+# Privacy settings
+privacy:
+  # Anonymize sensitive data in reports
+  anonymize_usernames: true
+  anonymize_hostnames: true
+  anonymize_ip_addresses: false
+
+  # Telemetry (anonymous usage statistics)
+  telemetry_enabled: false
+  share_anonymous_scores: false
+
+# Logging
+logging:
+  level: "INFO"
+  file: "security_dashboard.log"
+  max_size_mb: 50
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

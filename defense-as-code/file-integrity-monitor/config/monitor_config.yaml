@@ -1,0 +1,255 @@
+# File Integrity Monitoring Configuration
+
+# Paths to monitor
+monitored_paths:
+  # Critical system configuration files
+  - path: "/etc"
+    recursive: true
+    priority: "critical"
+    enabled: true
+
+  - path: "/etc/ssh/sshd_config"
+    recursive: false
+    priority: "critical"
+    enabled: true
+
+  - path: "/etc/passwd"
+    recursive: false
+    priority: "critical"
+    enabled: true
+
+  - path: "/etc/shadow"
+    recursive: false
+    priority: "critical"
+    enabled: true
+
+  # Windows system files
+  - path: "C:\\Windows\\System32\\config"
+    recursive: false
+    priority: "critical"
+    enabled: true
+
+  - path: "C:\\Windows\\System32\\drivers\\etc\\hosts"
+    recursive: false
+    priority: "critical"
+    enabled: true
+
+  # User SSH keys
+  - path: "/home/*/.ssh"
+    recursive: true
+    priority: "high"
+    enabled: true
+
+  - path: "C:\\Users\\*\\.ssh"
+    recursive: true
+    priority: "high"
+    enabled: true
+
+  # Web server configs
+  - path: "/etc/nginx"
+    recursive: true
+    priority: "high"
+    enabled: false
+
+  - path: "/etc/apache2"
+    recursive: true
+    priority: "high"
+    enabled: false
+
+  # Application configs
+  - path: "/opt/app/config"
+    recursive: true
+    priority: "medium"
+    enabled: false
+
+# Response playbooks
+response:
+  # Automatically create forensic copies
+  create_forensic_copy: true
+  forensic_path: "./forensic_copies"
+
+  # Automatically create version backups
+  create_version_backup: true
+  version_retention_days: 90
+
+  # Automatically rollback unauthorized changes
+  auto_rollback: false
+  rollback_whitelist_only: true
+
+  # Terminate processes making unauthorized changes
+  auto_terminate_process: false
+
+  # Isolate/quarantine modified files
+  auto_quarantine: false
+  quarantine_path: "./quarantine"
+
+# Smart learning settings
+learning:
+  enabled: true
+  baseline_days: 7
+  training_days: 30
+
+  # Automatically whitelist processes after training period
+  auto_whitelist: true
+  min_observations: 10  # Minimum times process must be seen
+
+# Process whitelist (pre-approved)
+whitelist:
+  processes:
+    # System update tools
+    - "apt-get"
+    - "yum"
+    - "dnf"
+    - "pacman"
+    - "Windows Update"
+    - "UpdateService.exe"
+
+    # Configuration management
+    - "ansible"
+    - "puppet"
+    - "chef-client"
+    - "salt-minion"
+
+    # Editors (common legitimate file changes)
+    - "vim"
+    - "nano"
+    - "notepad.exe"
+    - "code"
+    - "sublime_text"
+
+    # System administration
+    - "systemd"
+    - "sshd"
+    - "cron"
+
+# Exclusions
+exclusions:
+  # File patterns to ignore
+  patterns:
+    - "*.tmp"
+    - "*.log"
+    - "*.cache"
+    - "*~"
+    - "*.swp"
+    - ".git/*"
+
+  # Paths to ignore
+  paths:
+    - "/tmp"
+    - "/var/tmp"
+    - "C:\\Windows\\Temp"
+    - "C:\\Temp"
+
+# Alert settings
+alerts:
+  # Email notifications
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    from_address: "fim@example.com"
+    to_addresses:
+      - "admin@example.com"
+    severity_threshold: "HIGH"
+
+  # Slack notifications
+  slack:
+    enabled: false
+    webhook_url: ""
+    severity_threshold: "HIGH"
+
+  # Discord notifications
+  discord:
+    enabled: false
+    webhook_url: ""
+    severity_threshold: "HIGH"
+
+  # Syslog/SIEM integration
+  syslog:
+    enabled: false
+    server: "192.168.1.100"
+    port: 514
+    protocol: "UDP"
+
+  # Console alerts
+  console:
+    enabled: true
+    severity_threshold: "MEDIUM"
+
+# Ransomware detection
+ransomware_detection:
+  enabled: true
+
+  # Patterns indicating ransomware
+  indicators:
+    # Rapid file modifications
+    - type: "rapid_changes"
+      threshold: 100  # files in 60 seconds
+      window_seconds: 60
+
+    # File extension changes
+    - type: "extension_change"
+      suspicious_extensions:
+        - ".encrypted"
+        - ".locked"
+        - ".crypto"
+        - ".wannacry"
+        - ".locky"
+
+    # Ransom note detection
+    - type: "ransom_note"
+      filenames:
+        - "README.txt"
+        - "DECRYPT.txt"
+        - "HOW_TO_DECRYPT.html"
+        - "HELP_RESTORE_FILES.txt"
+
+  # Immediate response to ransomware
+  response:
+    alert_critical: true
+    terminate_process: true
+    network_isolate: false  # Requires additional tools
+    create_snapshot: true
+
+# Compliance reporting
+compliance:
+  # Generate compliance reports
+  enabled: false
+  format: "pdf"  # pdf, html, csv
+  schedule: "daily"  # daily, weekly, monthly
+
+  # Compliance frameworks
+  frameworks:
+    pci_dss: false
+    hipaa: false
+    sox: false
+    iso27001: false
+
+# Performance settings
+performance:
+  # Hash caching (avoid re-hashing unchanged files)
+  hash_cache_enabled: true
+  hash_cache_ttl_hours: 24
+
+  # Scan scheduling
+  full_scan_schedule: "02:00"  # Daily at 2 AM
+  differential_scan_interval_minutes: 15
+
+  # Resource limits
+  max_cpu_percent: 25
+  max_memory_mb: 512
+  max_io_rate_mbps: 50
+
+# Logging
+logging:
+  level: "INFO"
+  file: "file_monitor.log"
+  max_size_mb: 100
+  backup_count: 10
+  detailed_logging: true
+
+# Database settings
+database:
+  path: "fim.db"
+  vacuum_interval_days: 7
+  retention_days: 365

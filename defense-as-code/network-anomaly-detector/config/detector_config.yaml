@@ -1,0 +1,285 @@
+# Network Anomaly Detector Configuration
+
+# Network monitoring settings
+monitoring:
+  interface: "auto"  # auto, eth0, wlan0, etc.
+  promiscuous_mode: false
+  capture_filter: "tcp or udp or icmp"
+  snapshot_length: 65535
+  buffer_timeout: 1000  # milliseconds
+
+# Detection settings
+detection:
+  # Machine learning
+  ml_enabled: true
+  ml_model: "isolation_forest"  # isolation_forest, random_forest, autoencoder
+  anomaly_threshold: 0.8
+  min_confidence: 0.7
+
+  # Baseline learning
+  baseline_enabled: true
+  baseline_days: 7
+  baseline_update_interval_hours: 24
+  auto_update_baseline: true
+
+  # Detection modules
+  modules:
+    beaconing_detection: true
+    port_scan_detection: true
+    data_exfiltration_detection: true
+    dga_detection: true
+    lateral_movement_detection: true
+    new_device_detection: true
+
+# Beaconing detection
+beaconing:
+  min_connections: 10
+  max_interval_variance: 0.1  # Low variance = beaconing
+  min_interval_seconds: 30
+  max_interval_seconds: 3600
+
+# Port scanning detection
+port_scanning:
+  threshold_ports: 10  # Connections to 10+ ports in time window
+  time_window_seconds: 60
+  whitelist_scanners:
+    - "192.168.1.1"  # Router
+
+# Data exfiltration detection
+data_exfiltration:
+  upload_threshold_mb: 100  # Alert if upload exceeds this
+  time_window_minutes: 10
+  baseline_multiplier: 5.0  # Alert if 5x normal upload
+
+# Device discovery
+device_discovery:
+  enabled: true
+  fingerprinting: true
+  mac_oui_lookup: true
+  dhcp_fingerprinting: true
+  auto_trust_after_days: 7
+
+  # Device trust levels
+  trusted_devices:
+    - mac: "00:11:22:33:44:55"
+      name: "Home Router"
+      type: "router"
+    - mac: "AA:BB:CC:DD:EE:FF"
+      name: "Work Laptop"
+      type: "computer"
+
+# Protocol analysis
+protocol_analysis:
+  enabled: true
+  protocols:
+    - dns
+    - http
+    - https
+    - smtp
+    - ssh
+    - rdp
+    - smb
+
+  # DNS analysis
+  dns:
+    dga_detection: true
+    tunneling_detection: true
+    suspicious_tlds:
+      - ".tk"
+      - ".ml"
+      - ".ga"
+
+  # HTTP/HTTPS analysis
+  http:
+    analyze_user_agents: true
+    detect_suspicious_headers: true
+    track_downloads: true
+
+# VirusTotal integration
+virustotal:
+  enabled: false
+  api_key: ""
+  auto_check: true
+  check_threshold: "medium"  # Check IPs/domains for medium+ alerts
+  cache_results: true
+  cache_ttl_hours: 24
+  rate_limit_per_minute: 4
+
+# Geolocation
+geolocation:
+  enabled: true
+  database: "GeoLite2-City.mmdb"
+  alert_unusual_countries: true
+  expected_countries:
+    - "US"
+    - "CA"
+
+# Packet capture
+packet_capture:
+  enabled: true
+  full_capture: false  # Capture full payloads (privacy concern)
+  capture_on_anomaly: true
+  max_capture_size_mb: 100
+  retention_days: 7
+
+# Alerts and notifications
+alerts:
+  # Email alerts
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    username: "your-email@gmail.com"
+    password: ""
+    from_address: "network-detector@example.com"
+    to_addresses:
+      - "admin@example.com"
+    severity_threshold: "HIGH"
+
+  # Slack notifications
+  slack:
+    enabled: false
+    webhook_url: ""
+    severity_threshold: "HIGH"
+    include_details: true
+
+  # Discord notifications
+  discord:
+    enabled: false
+    webhook_url: ""
+    severity_threshold: "HIGH"
+
+  # Desktop notifications
+  desktop:
+    enabled: true
+    severity_threshold: "MEDIUM"
+
+  # Syslog/SIEM
+  syslog:
+    enabled: false
+    server: "192.168.1.100"
+    port: 514
+    protocol: "UDP"  # UDP, TCP
+    format: "CEF"  # CEF, JSON, plain
+
+# Web dashboard
+web_dashboard:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8080
+  debug: false
+  real_time_updates: true
+  update_interval_seconds: 5
+
+# Automated response
+automated_response:
+  enabled: false
+  require_confirmation: true
+
+  actions:
+    # Block IP at firewall
+    - type: "block_ip"
+      severity: "CRITICAL"
+      duration_minutes: 60
+      command: "iptables -A INPUT -s {src_ip} -j DROP"
+
+    # Capture forensic data
+    - type: "capture_packets"
+      severity: "HIGH"
+      duration_seconds: 300
+      output_path: "./forensics/"
+
+    # Isolate device (requires network management integration)
+    - type: "isolate_device"
+      severity: "CRITICAL"
+      requires_confirmation: true
+
+# Performance settings
+performance:
+  max_memory_mb: 1024
+  max_cpu_percent: 50
+  buffer_size: 10000  # Packet buffer
+  worker_threads: 4
+  batch_processing: true
+  batch_size: 100
+
+# Storage and retention
+storage:
+  database: "network_traffic.db"
+  retention_days:
+    connections: 30
+    anomalies: 90
+    devices: 365
+  auto_cleanup: true
+  cleanup_schedule: "daily"
+  compression: true
+
+# Machine learning settings
+machine_learning:
+  # Model training
+  training:
+    auto_train: true
+    training_interval_days: 7
+    min_training_samples: 1000
+    test_split: 0.2
+
+  # Features
+  features:
+    - "packet_count"
+    - "byte_count"
+    - "duration"
+    - "port_number"
+    - "protocol"
+    - "inter_arrival_time"
+    - "bytes_per_packet"
+
+  # Model parameters
+  isolation_forest:
+    contamination: 0.1
+    n_estimators: 100
+    max_samples: "auto"
+
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 2
+
+# Privacy settings
+privacy:
+  anonymize_ips: false
+  anonymize_mac_addresses: false
+  store_payloads: false
+  redact_credentials: true
+  encryption_at_rest: true
+
+# Logging
+logging:
+  level: "INFO"
+  file: "network_detector.log"
+  max_size_mb: 100
+  backup_count: 5
+  detailed_logging: false
+
+# Integration
+integrations:
+  # Home Assistant
+  home_assistant:
+    enabled: false
+    mqtt_broker: "192.168.1.100"
+    mqtt_port: 1883
+    mqtt_topic: "network/anomalies"
+
+  # pfSense/OPNsense
+  pfsense:
+    enabled: false
+    api_url: "https://192.168.1.1/api"
+    api_key: ""
+
+  # Other tools
+  zeek:
+    enabled: false
+    log_directory: "/var/log/zeek"
+
+  suricata:
+    enabled: false
+    log_file: "/var/log/suricata/eve.json"
